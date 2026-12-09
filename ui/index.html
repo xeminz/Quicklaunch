@@ -1,192 +1,57 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>QuickLaunch</title>
-<style>
-:root{--bg:#1f1f1f;--hov:rgba(255,255,255,.06);--sel:rgba(255,255,255,.09);--line:rgba(255,255,255,.08);--ink:#f5f5f5;--mute:#a0a0a0;--acc:#60cdff;color-scheme:dark;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:transparent;color:var(--ink);font:400 14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden;padding:30px}
-#ql{width:min(640px,100%);background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 36px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);overflow:hidden;position:relative;opacity:0;transform:translateY(-8px);transition:opacity .14s ease-out,transform .2s cubic-bezier(.2,.9,.3,1)}
-#ql.in{opacity:1;transform:none}
-#ql.out{opacity:0;transform:translateY(-4px);transition:opacity .1s ease-in,transform .1s ease-in}
-.top{display:flex;align-items:center;gap:14px;padding:18px 22px 16px;border-bottom:1px solid var(--line)}
-.mg{font:17px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--mute);width:20px;text-align:center;flex:none}
-#q{flex:1;background:none;border:0;outline:0;color:var(--ink);font:400 18px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;caret-color:var(--acc);min-width:0}
-#q::placeholder{color:var(--mute)}
-#list{max-height:460px;overflow:auto;padding:8px;position:relative;transition:height .18s cubic-bezier(.2,.9,.3,1)}
-#list::-webkit-scrollbar{width:10px}#list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px;border:3px solid transparent;background-clip:content-box}
-.it{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:12px;cursor:default;position:relative;transition:background .1s}
-.it.sel{background:var(--sel)}
-.it.sel::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:3px;background:var(--acc)}
-.ic{width:36px;height:36px;flex:none;display:grid;place-items:center}
-.ic img{width:36px;height:36px;object-fit:contain}
-.ic.gl{background:var(--hov);border-radius:10px}
-.ic .g{font:19px "Segoe Fluent Icons","Segoe MDL2 Assets";color:#d6d6d6}
-.nm{flex:1;min-width:0}
-.nm b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nm span{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nm b.big{font-size:24px;font-weight:400;line-height:1.2}
-.tag{color:var(--mute);font-size:12px;flex:none}
-.del{background:none;border:0;color:var(--mute);border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;opacity:0;transition:opacity .1s}
-.it:hover .del,.it.sel .del,.del:focus-visible{opacity:1}
-.del:hover,.del:focus-visible{color:var(--ink);background:rgba(255,255,255,.1);outline:none}
-.del.armed{opacity:1;color:#fff;background:#c42b1c}
-.foot{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:8px 12px;background:rgba(0,0,0,.2);border-top:1px solid var(--line);color:var(--mute);font-size:12px}
-.foot button{background:none;border:0;color:var(--mute);font:inherit;padding:5px 9px;border-radius:8px;cursor:pointer;transition:background .1s,color .1s}
-.foot button:hover,.foot button:focus-visible{color:var(--ink);background:var(--hov);outline:none}
-.foot .sp{flex:1}
-#form{display:none;padding:14px 18px 18px;border-top:1px solid var(--line);gap:10px;flex-direction:column}
-#form.on{display:flex}
-#form input,#form textarea{background:var(--hov);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 12px;font:inherit;resize:vertical}
-#form input:focus,#form textarea:focus{border-color:var(--acc);outline:none}
-#form button{align-self:flex-start;background:var(--sel);border:0;color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
-#form button:hover{background:rgba(255,255,255,.14)}
-.foot .upd{font-size:11px;opacity:.75}.foot .upd.has{color:var(--ink);opacity:1}.foot .upd i{color:var(--acc);font-style:normal}
-@media (prefers-reduced-motion:reduce){#ql,#list,.it{transition:none}}
-</style></head>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>QuickLaunch</title>
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
 <div id="ql" role="dialog" aria-label="QuickLaunch">
-  <div class="top"><span class="mg">&#xE721;</span><input id="q" autocomplete="off" spellcheck="false" placeholder="Apps, Dateien und Befehle suchen" aria-label="Suche"></div>
-  <div id="list" role="listbox"></div>
-  <form id="form">
-    <input id="fn" placeholder="Name des Befehls, z. B. school" aria-label="Befehlsname">
-    <textarea id="fs" rows="4" placeholder="Ein Schritt pro Zeile, z. B.&#10;Chrome öffnen&#10;VS Code öffnen" aria-label="Schritte"></textarea>
-    <div><button type="submit">Befehl speichern</button></div>
+  <div class="top">
+    <span class="mg" aria-hidden="true">&#xE721;</span>
+    <input id="q" autocomplete="off" spellcheck="false" placeholder="Apps, Dateien und Befehle suchen" aria-label="Suche" aria-controls="list">
+  </div>
+
+  <div id="list" role="listbox" aria-label="Ergebnisse"></div>
+
+  <form id="form" class="panel" hidden>
+    <input id="fn" placeholder="Name der Automation, z. B. schule" aria-label="Name der Automation">
+    <textarea id="fs" rows="4" placeholder="Ein Schritt pro Zeile, z. B.&#10;Chrome öffnen&#10;warte 2&#10;https://classroom.google.com" aria-label="Schritte"></textarea>
+    <p class="note">Ein Schritt ist ein App-Name, eine Webadresse, ein Pfad wie C:\Schule oder „warte 2“ (Sekunden).</p>
+    <div class="row"><button type="submit" class="pri">Automation speichern</button><button type="button" class="cancel">Abbrechen</button></div>
   </form>
-  <div class="foot"><button data-p=">">&gt; Befehle</button><button data-p="@">@ Apps</button><button data-p="#"># Dateien &amp; Ordner</button><button data-p="!">! Automationen</button><span class="sp"></span><button id="nb" type="button">+ Neuer Befehl</button><button id="upd" type="button" class="upd"></button></div>
+
+  <form id="settings" class="panel" hidden>
+    <div class="field">
+      <span class="lbl">Tastenkürzel zum Öffnen</span>
+      <div class="chips" id="s-short" role="radiogroup" aria-label="Tastenkürzel"></div>
+      <p class="note" id="s-short-note"></p>
+    </div>
+    <div class="field">
+      <span class="lbl">Suchmaschine</span>
+      <div class="chips" id="s-engine" role="radiogroup" aria-label="Suchmaschine"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="s-suggest"> Suchvorschläge aus dem Internet zeigen</label>
+    <p class="note">Dafür geht dein Suchtext an die gewählte Suchmaschine. Ohne Haken bleibt alles auf dem PC.</p>
+    <label class="chk"><input type="checkbox" id="s-auto"> Mit Windows starten</label>
+    <label class="field"><span class="lbl">Zusätzliche Ordner durchsuchen (einer pro Zeile)</span>
+      <textarea id="s-folders" rows="3" spellcheck="false" placeholder="D:\Projekte"></textarea></label>
+    <p class="note keys">Enter öffnen · Strg+Enter im Ordner zeigen · Strg+Umschalt+Enter als Administrator · Strg+Umschalt+C Pfad kopieren</p>
+    <div class="row"><button type="submit" class="pri">Speichern</button><button type="button" class="cancel">Abbrechen</button></div>
+  </form>
+
+  <div class="foot">
+    <button type="button" data-p="&gt;">&gt; Befehle</button>
+    <button type="button" data-p="@">@ Apps</button>
+    <button type="button" data-p="#"># Dateien</button>
+    <button type="button" data-p="!">! Automationen</button>
+    <span class="sp"></span>
+    <button type="button" id="nb" title="Neue Automation">+ Automation</button>
+    <button type="button" id="sb" class="gear" title="Einstellungen" aria-label="Einstellungen">&#xE713;</button>
+    <button type="button" id="upd" class="upd"></button>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script>
-var T=window.__TAURI__,inv=T.core.invoke,lis=T.event.listen;
-window.api={
-  search:function(q,m){return inv("search",{q:q,mode:m})},
-  launch:function(i){inv("launch",{item:i})},
-  url:function(u){inv("open_url",{url:u})},
-  suggest:function(q){return inv("suggest",{q:q})},
-  hide:function(){inv("hide_window")},
-  quit:function(){inv("quit")},
-  icon:function(k,p){return inv("icon",{key:k,persist:p})},
-  version:function(){return inv("version")},
-  checkUpdate:function(f){return inv("check_update",{force:f})},
-  installUpdate:function(){return inv("install_update")},
-  ready:function(){inv("ready")},
-  onPrepare:function(cb){lis("prepare",cb)},
-  onOpen:function(cb){lis("open",cb)},
-  onClose:function(cb){lis("close",cb)}
-};
-(function(){
-var $=function(s){return document.querySelector(s)},q=$("#q"),list=$("#list"),ql=$("#ql"),res=[],sel=0,seq=0;
-var webs=[["YouTube","https://www.youtube.com"],["GitHub","https://github.com"],["Google","https://www.google.com"],["Google Maps","https://maps.google.com"]];
-var autos=[{n:"school",s:["Chrome öffnen","https://www.google.com","Visual Studio Code öffnen"]},{n:"gaming",s:["Discord öffnen","Spotify öffnen"]}];
-try{var sv=JSON.parse(localStorage.getItem("ql_auto")||"null");if(sv)autos=sv}catch(e){}
-
-function sc(qq,t){t=t.toLowerCase();if(!qq)return 1;if(t.indexOf(qq)===0)return 4;if(t.indexOf(qq)>0)return 3;var i=0;for(var k=0;k<t.length&&i<qq.length;k++)if(t[k]===qq[i])i++;return i===qq.length?1:0}
-function calc(s){
-  s=s.replace(/^(rechnung|calc|rechne)\s+/i,"").replace(/^=/,"");
-  if(!/^[\d\s+\-*\/().,%^]+$/.test(s)||!/\d/.test(s)||!/[+\-*\/^%]/.test(s))return null;
-  try{var v=Function('"use strict";return ('+s.replace(/,/g,".").replace(/\^/g,"**")+")")();if(typeof v==="number"&&isFinite(v))return Math.round(v*1e8)/1e8}catch(e){}return null}
-
-async function build(){clearTimeout(sugT);
-  var raw=q.value.trim(),mode="all",v=raw;
-  if(v&&">@#!".indexOf(v[0])>-1){mode=v[0];v=v.slice(1).trim()}
-  var low=v.toLowerCase(),out=[],c=mode==="all"?calc(v):null,tok=++seq;
-  var found=(mode===">"||mode==="!")?[]:await window.api.search(v,mode);
-  if(tok!==seq)return;
-  if(mode==="all"||mode==="!")autos.forEach(function(a){var s=sc(low,a.n);if(s)out.push({kind:"auto",tag:"Automation",name:a.n,sub:a.s.length+" Schritte",steps:a.s,s:s+.2})});
-  if((mode==="all"&&low)||mode===">")webs.forEach(function(w){var s=sc(low,w[0]);if(s)out.push({kind:"web",tag:"Web",name:w[0],sub:w[1].replace("https://",""),url:w[1],s:s})});
-  out=out.concat(found);
-  if(mode==="all"&&/^(exit|beenden|quit)/.test(low))out.push({kind:"sys",tag:"System",name:"QuickLaunch beenden",sub:"Programm schließen",s:5});
-  if(mode==="all"&&/^(update|aktual)/.test(low))out.push({kind:"sys",act:"update",tag:"System",name:updInfo?"Update auf v"+updInfo.version+" installieren":"Nach Updates suchen",sub:"Version "+VER,s:5});
-  out.sort(function(a,b){return b.s-a.s});
-  if(c!==null)out.unshift({kind:"calc",tag:"Rechner",name:String(c),sub:v.replace(/^(rechnung|calc|rechne)\s+/i,"")+" · Enter kopiert",val:c,big:1});
-  out=out.slice(0,5);
-  if(/^[a-zA-Z]:\\/.test(v))out.unshift({kind:"folder",tag:"Pfad",name:v,sub:"Direkt öffnen",path:v});
-  if(mode==="all"&&v&&!/^[a-zA-Z]:\\/.test(v)){
-    if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v))out.push({kind:"web",tag:"Website",name:"Öffnen: "+v,sub:"Direkt im Browser",url:/^https?:\/\//.test(v)?v:"https://"+v});
-    out.push({kind:"search",tag:"Websuche",name:"Im Web suchen: "+v,sub:"Google",q:v})}
-  res=out;sel=0;draw();
-  if(mode==="all"&&v.length>1&&c===null&&!/^[a-zA-Z]:\\/.test(v))sugT=setTimeout(function(){window.api.suggest(v).then(function(a){
-    if(tok!==seq)return;
-    a.filter(function(x){return x.toLowerCase()!==v.toLowerCase()}).slice(0,3).forEach(function(x){res.push({kind:"search",tag:"Vorschlag",name:x,sub:"Beliebte Suche",q:x})});
-    draw()})},160)}
-
-function draw(){
-  list.innerHTML="";
-  if(!res.length){list.innerHTML='<div class="it"><div class="nm"><b>Nichts gefunden</b><span>Tipp: Mit „!“ legst du eigene Automationen an.</span></div></div>';fit();return}
-  res.forEach(function(r,i){
-    var d=document.createElement("div");d.className="it"+(i===sel?" sel":"");d.setAttribute("role","option");
-    d.innerHTML='<div class="ic"></div><div class="nm"><b'+(r.big?' class="big"':"")+'></b><span></span></div>'+(r.kind==="auto"?'<button type="button" class="del" aria-label="Automation löschen" title="Löschen">×</button>':"")+'<span class="tag"></span>';
-    d.querySelector("b").textContent=r.name;d.querySelector(".nm span").textContent=r.sub;d.querySelector(".tag").textContent=r.tag;
-    var ic=d.querySelector(".ic");
-    function glyph(){ic.className="ic gl";ic.innerHTML="";var g=document.createElement("span");g.className="g";g.textContent=GL[r.kind]||"\uE8A5";ic.appendChild(g)}
-    function pic(u){var im=new Image();im.src=u;ic.className="ic";ic.innerHTML="";ic.appendChild(im)}
-    if(r.kind==="app"||r.kind==="file"||r.kind==="folder"||r.kind==="path"){
-      var key=r.kind==="app"?"shell:AppsFolder\\"+r.id:r.path;
-      if(icons[key])pic(icons[key]);else{glyph();window.api.icon(key,r.kind==="app").then(function(u){if(u){icons[key]=u;pic(u)}})}
-    }else glyph();
-    var x=d.querySelector(".del");if(x){x.onclick=function(e){e.stopPropagation();if(!x.classList.contains("armed")){x.classList.add("armed");x.textContent="Löschen?";return}delAuto(r.name)};x.onmouseleave=function(){x.classList.remove("armed");x.textContent="×"}}d.onmousemove=function(){if(sel!==i){sel=i;mark()}};d.onclick=function(){run(r)};list.appendChild(d)});fit()}
-
-var icons={},GL={calc:"\uE1E7",web:"\uE774",search:"\uE721",auto:"\uE768",sys:"\uE7E8",save:"\uE74E",hint:"\uE897",folder:"\uE8B7",path:"\uE8B7",file:"\uE8A5",app:"\uE71D"};
-var lh=0,hold=0,sugT,inst=false,closing=false;
-function delAuto(n){autos=autos.filter(function(a){return a.n!==n});try{localStorage.setItem("ql_auto",JSON.stringify(autos))}catch(e){}build()}
-function mark(){[].forEach.call(list.querySelectorAll(".del.armed"),function(b){b.classList.remove("armed");b.textContent="×"});[].forEach.call(list.children,function(el,i){el.classList.toggle("sel",i===sel)});var c=list.children[sel];if(c){var t=c.offsetTop,b=t+c.offsetHeight;if(t<list.scrollTop)list.scrollTop=t-8;else if(b>list.scrollTop+list.clientHeight)list.scrollTop=b-list.clientHeight+8}}
-function fit(){
-  list.style.transition="none";list.style.height="auto";
-  var cap=$("#form").classList.contains("on")?200:460,h=Math.min(list.scrollHeight,cap);
-  if(q.value.trim()){h=Math.min(Math.max(h,hold),cap);hold=h}else hold=0;
-  if(inst){list.style.height=h+"px";lh=h;return}
-  list.style.height=lh+"px";void list.offsetHeight;list.style.transition="";list.style.height=h+"px";lh=h}
-function closeAnim(){if(closing)return;closing=true;ql.classList.remove("in","first");ql.classList.add("out");setTimeout(function(){window.api.hide()},130)}
-var upd=$("#upd"),updInfo=null,VER="";
-function setUpd(){
-  upd.textContent="";
-  if(updInfo){var d=document.createElement("i");d.textContent="\u25CF";upd.appendChild(d);upd.appendChild(document.createTextNode(" Update auf v"+updInfo.version));upd.className="upd has";upd.title="Jetzt installieren"}
-  else{upd.textContent="v"+VER;upd.className="upd";upd.title="Nach Updates suchen"}}
-function checkUpd(force){return window.api.checkUpdate(force).then(function(i){updInfo=i||null;setUpd();return updInfo}).catch(function(){return null})}
-function doUpdate(){
-  if(updInfo){upd.className="upd";upd.textContent="Lade herunter\u2026";window.api.installUpdate().catch(function(){upd.textContent="Update fehlgeschlagen";setTimeout(setUpd,4000)});return}
-  upd.textContent="Suche\u2026";checkUpd(true).then(function(i){if(!i){upd.textContent="Aktuell \u2713";setTimeout(setUpd,2500)}})}
-upd.onclick=doUpdate;
-window.api.version().then(function(v){VER=v;setUpd()});
-checkUpd(false);
-function runSteps(steps){
-  steps.forEach(function(s,i){setTimeout(async function(){
-    if(/^https?:\/\//.test(s)){window.api.url(s);return}
-    if(/^[a-zA-Z]:\\/.test(s)){window.api.launch({kind:"folder",path:s});return}
-    var f=await window.api.search(s.replace(/\s+(öffnen|starten)$/i,""),"@");
-    if(f[0])window.api.launch(f[0])},i*500)})}
-function run(r){
-  if(r.kind==="calc"){try{navigator.clipboard.writeText(String(r.val))}catch(e){}}
-  else if(r.kind==="web")window.api.url(r.url);
-  else if(r.kind==="search")window.api.url("https://www.google.com/search?q="+encodeURIComponent(r.q));
-  else if(r.kind==="auto")runSteps(r.steps);
-  else if(r.kind==="sys"){if(r.act==="update"){doUpdate();closeAnim();return}window.api.quit();return}
-  else window.api.launch({kind:r.kind,id:r.id,path:r.path});
-  closeAnim()}
-
-q.addEventListener("input",build);
-document.addEventListener("keydown",function(e){
-  if(e.key==="Escape")closeAnim();
-  else if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(sel+1,res.length-1);mark()}
-  else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(sel-1,0);mark()}
-  else if(e.key==="Enter"&&document.activeElement===q&&res[sel])run(res[sel])});
-document.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){q.value=b.dataset.p;q.focus();build()}});
-$("#nb").onclick=function(){$("#form").classList.toggle("on");if($("#form").classList.contains("on"))$("#fn").focus();fit()};
-$("#form").onsubmit=function(e){e.preventDefault();
-  var n=$("#fn").value.trim().toLowerCase(),s=$("#fs").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);
-  if(!n||!s.length){$("#fn").placeholder="Name und mindestens ein Schritt nötig";return}
-  autos=autos.filter(function(a){return a.n!==n});autos.push({n:n,s:s});
-  try{localStorage.setItem("ql_auto",JSON.stringify(autos))}catch(x){}
-  $("#fn").value=$("#fs").value="";$("#form").classList.remove("on");q.value="!";q.focus();build()};
-window.api.onPrepare(function(){
-  closing=false;inst=true;ql.className="";q.value="";$("#form").classList.remove("on");
-  list.style.transition="none";list.style.height="0px";lh=0;hold=0;
-  build().then(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){window.api.ready()})})})});
-window.api.onOpen(function(){checkUpd(false);
-  ql.classList.add("in","first");q.focus();inst=false;
-  setTimeout(function(){ql.classList.remove("first")},520)});
-window.api.onClose(closeAnim);
-document.body.addEventListener("mousedown",function(e){if(!ql.contains(e.target))closeAnim()});
-build();
-})();
-</script>
-</body></html>
+<script src="app.js"></script>
+</body>
+</html>
